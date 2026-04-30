@@ -1,21 +1,37 @@
 import { useAuthStore } from '../store/authStore';
+import { supabase } from '../supabaseClient';
+import { useNavigate } from 'react-router-dom';
 
 export const Game = () => {
+  // Obtenemos el usuario y la función para limpiar el estado de Zustand
+  const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    // 1. Cerramos sesión en Supabase
+    await supabase.auth.signOut();
+    // 2. Limpiamos el estado global en Zustand
+    logout(); 
+    // 3. Redirigimos al login
+    navigate('/login');
+  };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white">
-      <h1 className="text-4xl font-bold mb-4 text-emerald-400">Pantalla del Juego / Pomodoro</h1>
-      <p className="mb-8 text-slate-300">¡A trabajar duro y jugar duro!</p>
-      
-      {/* Aquí irá tu lógica del timer y el canvas del juego */}
-      <div className="w-64 h-64 bg-slate-800 rounded-full flex items-center justify-center border-4 border-emerald-500 mb-8 shadow-[0_0_15px_rgba(16,185,129,0.5)]">
-        <span className="text-5xl font-mono">25:00</span>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white gap-8">
+      {/* Caja de Identidad */}
+      <div className="p-6 bg-slate-800 border-2 border-emerald-500 rounded-2xl shadow-[0_0_15px_rgba(16,185,129,0.2)] flex flex-col items-center gap-2">
+        <p className="text-slate-400 text-sm uppercase tracking-widest font-bold">Sesión Activa</p>
+        <h2 className="text-3xl font-black text-white">
+          {/* Intentamos mostrar el username de los metadatos, si no, el email */}
+          {user?.user_metadata?.username || user?.email}
+        </h2>
       </div>
 
+      {/* Botón de Cierre de Sesión */}
       <button 
-        onClick={logout}
-        className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
+        onClick={handleLogout}
+        className="px-8 py-3 border-2 border-red-500 text-red-500 font-bold rounded-xl hover:bg-red-500 hover:text-white transition-all active:scale-95"
       >
         Cerrar Sesión
       </button>
